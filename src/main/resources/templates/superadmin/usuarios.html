@@ -1,0 +1,291 @@
+﻿<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Usuarios | POLLERIAS.COM</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        .sidebar {
+            position: fixed;
+            width: 250px;
+            height: 100vh;
+            background: #111827;
+            color: white;
+            padding: 25px 18px;
+        }
+
+        .brand {
+            font-size: 23px;
+            font-weight: bold;
+            color: #f87171;
+        }
+
+        .subtitle {
+            color: #94a3b8;
+            font-size: 12px;
+            margin: 8px 0 35px;
+        }
+
+        .menu-title {
+            color: #64748b;
+            font-size: 11px;
+            font-weight: bold;
+            margin: 25px 10px 12px;
+            text-transform: uppercase;
+        }
+
+        .menu a {
+            display: block;
+            padding: 13px;
+            color: #cbd5e1;
+            text-decoration: none;
+            border-radius: 7px;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+
+        .menu a:hover,
+        .menu a.active {
+            background: #991b1b;
+            color: white;
+        }
+
+        .main {
+            margin-left: 250px;
+            padding: 30px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .topbar p {
+            color: #64748b;
+            margin-top: 7px;
+        }
+
+        .back {
+            background: #111827;
+            color: white;
+            padding: 11px 16px;
+            text-decoration: none;
+            border-radius: 7px;
+        }
+
+        .panel {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,.04);
+        }
+
+        .search {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 22px;
+        }
+
+        .search input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+        }
+
+        .search button {
+            padding: 12px 20px;
+            border: none;
+            background: #b91c1c;
+            color: white;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 950px;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 13px;
+        }
+
+        th {
+            background: #f8fafc;
+            color: #64748b;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .active {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .inactive {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 35px;
+            color: #64748b;
+        }
+
+        @media(max-width: 700px) {
+            .sidebar {
+                position: relative;
+                width: 100%;
+                height: auto;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 18px;
+            }
+
+            .topbar {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .search {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+    <div class="brand">POLLERIAS.COM</div>
+    <div class="subtitle">Panel de SuperAdministración</div>
+
+    <nav class="menu">
+        <div class="menu-title">Principal</div>
+        <a th:href="@{/superadmin}">Dashboard</a>
+
+        <div class="menu-title">Administración</div>
+        <a th:href="@{/superadmin/empresas}">Empresas</a>
+        <a th:href="@{/superadmin/usuarios}" class="active">Usuarios</a>
+        <a th:href="@{/superadmin/locales}">Locales</a>
+
+        <div class="menu-title">Comercial</div>
+        <a th:href="@{/superadmin/planes}">Planes</a>
+        <a th:href="@{/superadmin/suscripciones}">Suscripciones</a>
+        <a th:href="@{/superadmin/pagos}">Pagos</a>
+    </nav>
+</aside>
+
+<main class="main">
+
+    <header class="topbar">
+        <div>
+            <h1>Gestión de usuarios</h1>
+            <p>Usuarios registrados en todas las empresas de POLLERIAS.COM.</p>
+        </div>
+
+        <a class="back" th:href="@{/superadmin}">
+            Volver al dashboard
+        </a>
+    </header>
+
+    <section class="panel">
+
+        <form class="search" method="get"
+              th:action="@{/superadmin/usuarios}">
+
+            <input type="text"
+                   name="busqueda"
+                   placeholder="Buscar por nombre, correo, empresa o RUC..."
+                   th:value="${busqueda}">
+
+            <button type="submit">Buscar</button>
+        </form>
+
+        <div class="table-container">
+
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nombre</th>
+                    <th>Correo</th>
+                    <th>Empresa</th>
+                    <th>Local</th>
+                    <th>Rol</th>
+                    <th>Estado</th>
+                </tr>
+                </thead>
+
+                <tbody>
+
+                <tr th:each="usuario : ${usuarios}">
+                    <td th:text="${usuario.id}"></td>
+                    <td th:text="${usuario.nombre}"></td>
+                    <td th:text="${usuario.correo}"></td>
+                    <td th:text="${usuario.empresa.razonSocial}"></td>
+
+                    <td th:text="${usuario.local != null ? usuario.local.nombre : 'Sin local asignado'}"></td>
+
+                    <td th:text="${usuario.rol.nombre}"></td>
+
+                    <td>
+                        <span th:if="${usuario.activo}"
+                              class="badge active">ACTIVO</span>
+
+                        <span th:unless="${usuario.activo}"
+                              class="badge inactive">INACTIVO</span>
+                    </td>
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(usuarios)}">
+                    <td colspan="7" class="empty">
+                        No se encontraron usuarios.
+                    </td>
+                </tr>
+
+                </tbody>
+            </table>
+
+        </div>
+
+    </section>
+
+</main>
+
+</body>
+</html>

@@ -1,0 +1,119 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Compras e Inventario')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<main class="container">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <div class="grid grid-2" style="margin-bottom:1rem;">
+        <div class="card">
+            <h3>Registrar Compra / Recepción</h3>
+            <form th:action="@{/inventario/compras}" method="post" class="form-row">
+                <div class="field">
+                    <label>Proveedor</label>
+                    <select name="proveedorId" required>
+                        <option th:each="p : ${proveedores}" th:value="${p.id}" th:text="${p.nombre}"></option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label>Insumo</label>
+                    <select name="insumoId" required>
+                        <option th:each="i : ${insumos}" th:value="${i.id}" th:text="${i.nombre} + ' (' + ${i.unidadMedida} + ')'"></option>
+                    </select>
+                </div>
+                <div class="field"><label>Cantidad</label><input type="number" step="0.001" name="cantidad" required/></div>
+                <div class="field"><label>Costo Unit.</label><input type="number" step="0.01" name="costoUnitario" required/></div>
+                <div class="field"><label>Obs.</label><input type="text" name="observacion"/></div>
+                <button type="submit" class="btn btn-ok">Recepcionar</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h3>Mermas, Ajustes y Conteo Físico</h3>
+            <form th:action="@{/inventario/ajuste}" method="post" class="form-row">
+                <select name="insumoId" required>
+                    <option th:each="i : ${insumos}" th:value="${i.id}" th:text="${i.nombre}"></option>
+                </select>
+                <select name="tipo">
+                    <option value="MERMA">MERMA (-)</option>
+                    <option value="AJUSTE">AJUSTE (+)</option>
+                </select>
+                <input type="number" step="0.001" name="cantidad" placeholder="Cant." required style="width:90px;"/>
+                <input type="text" name="motivo" placeholder="Motivo obligatorio" required style="flex:1;"/>
+                <button type="submit" class="btn btn-warn btn-sm">Aplicar</button>
+            </form>
+
+            <form th:action="@{/inventario/conteo}" method="post" class="form-row" style="margin-top:0.8rem;">
+                <select name="insumoId" required>
+                    <option th:each="i : ${insumos}" th:value="${i.id}" th:text="${i.nombre}"></option>
+                </select>
+                <input type="number" step="0.001" name="conteoFisico" placeholder="Conteo físico" required style="width:120px;"/>
+                <input type="text" name="motivo" placeholder="Observación conteo" style="flex:1;"/>
+                <button type="submit" class="btn btn-secondary btn-sm">Comparar Físico vs Teórico</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="card" style="margin-bottom:1rem;">
+        <h3>Stock en <span th:text="${principal.localNombre}"></span> (Teórico vs. Físico)</h3>
+        <table>
+            <thead><tr><th>Insumo</th><th>U.M.</th><th>Stock Teórico</th><th>Stock Actual/Físico</th><th>Diferencia</th><th>Stock Mínimo</th><th>Costo Unit.</th></tr></thead>
+            <tbody>
+            <tr th:each="inv : ${inventarios}">
+                <td th:text="${inv.insumo.nombre}"></td>
+                <td th:text="${inv.insumo.unidadMedida}"></td>
+                <td th:text="${inv.stockTeorico}"></td>
+                <td th:text="${inv.stockActual}"></td>
+                <td th:text="${inv.stockActual.subtract(inv.stockTeorico)}"></td>
+                <td th:text="${inv.insumo.stockMinimo}"></td>
+                <td th:text="'S/ ' + ${inv.insumo.costoUnitarioActual}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="grid grid-2" style="margin-bottom:1rem;">
+        <div class="card">
+            <h3>Nuevo Insumo</h3>
+            <form th:action="@{/inventario/insumos}" method="post" class="form-row">
+                <input type="text" name="nombre" placeholder="Nombre insumo" required/>
+                <input type="text" name="unidadMedida" placeholder="KG / UNIDAD" required style="width:110px;"/>
+                <input type="number" step="0.01" name="stockMinimo" placeholder="Mínimo" required style="width:90px;"/>
+                <input type="number" step="0.01" name="costoInicial" placeholder="Costo S/" required style="width:95px;"/>
+                <button type="submit" class="btn btn-sm">Crear</button>
+            </form>
+        </div>
+        <div class="card">
+            <h3>Nuevo Proveedor</h3>
+            <form th:action="@{/inventario/proveedores}" method="post" class="form-row">
+                <input type="text" name="nombre" placeholder="Razón social / Nombre" required/>
+                <input type="text" name="ruc" placeholder="RUC" style="width:120px;"/>
+                <input type="text" name="telefono" placeholder="Teléfono" style="width:120px;"/>
+                <button type="submit" class="btn btn-sm">Guardar</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>Kardex / Últimos Movimientos</h3>
+        <table>
+            <thead><tr><th>Fecha</th><th>Insumo</th><th>Tipo</th><th>Cantidad</th><th>Ant -> Nuevo</th><th>Usuario</th><th>Motivo</th></tr></thead>
+            <tbody>
+            <tr th:each="m : ${movimientos}">
+                <td th:text="${#temporals.format(m.fechaHora, 'dd/MM HH:mm')}"></td>
+                <td th:text="${m.insumo.nombre}"></td>
+                <td th:text="${m.tipo}"></td>
+                <td th:text="${m.cantidad}"></td>
+                <td th:text="${m.stockAnterior} + ' -> ' + ${m.stockNuevo}"></td>
+                <td th:text="${m.usuario.nombre}"></td>
+                <td th:text="${m.motivo}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: scripts}"></footer>
+</body>
+</html>

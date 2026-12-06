@@ -1,0 +1,55 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(titulo)">
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+    <title th:text="${titulo} + ' | POLLERÍAS.COM'">POLLERÍAS.COM</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}"/>
+</head>
+<body>
+<header th:fragment="navbar" class="topbar">
+    <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;">
+        <a th:href="@{/}" class="brand">POLLERÍAS.COM</a>
+        <nav class="nav-links" th:if="${principal != null}">
+            <a th:href="@{/dashboard}" sec:authorize="hasAnyRole('PROPIETARIO','ADMINISTRADOR')">Dashboard</a>
+            <a th:href="@{/pos}" sec:authorize="hasAnyRole('PROPIETARIO','ADMINISTRADOR','CAJERO','MOZO')">POS Salón</a>
+            <a th:href="@{/cocina}" sec:authorize="hasAnyRole('PROPIETARIO','ADMINISTRADOR','COCINA','MOZO')">Cocina</a>
+            <a th:href="@{/caja}" sec:authorize="hasAnyRole('PROPIETARIO','ADMINISTRADOR','CAJERO')">Caja</a>
+            <a th:href="@{/inventario}" sec:authorize="hasAnyRole('PROPIETARIO','ADMINISTRADOR','ALMACEN')">Compras e Inventario</a>
+            <a th:href="@{/recetas}" sec:authorize="hasAnyRole('PROPIETARIO','ADMINISTRADOR','ALMACEN','COCINA')">Recetas</a>
+            <a th:href="@{/admin}" sec:authorize="hasAnyRole('PROPIETARIO','ADMINISTRADOR')">Admin &amp; Auditoría</a>
+        </nav>
+    </div>
+
+    <div class="tenant-bar" th:if="${principal != null}">
+        <span th:text="${principal.empresaNombre}">Empresa</span>
+        <span>|</span>
+        <strong th:text="${principal.localNombre}">Local</strong>
+        <form th:if="${!#lists.isEmpty(localesEmpresa)}" th:action="@{/cambiar-local}" method="post" style="display:inline-flex;gap:0.3rem;">
+            <select name="localId" onchange="this.form.submit()" aria-label="Cambiar local">
+                <option th:each="l : ${localesEmpresa}" th:value="${l.id}" th:text="${l.nombre}"
+                        th:selected="${l.id == principal.localId}"></option>
+            </select>
+        </form>
+        <span class="badge" th:text="${principal.rolNombre}">ROL</span>
+        <span class="badge badge-ANULADO" th:if="${alertasPendientesCount > 0}"
+              th:text="'Alertas: ' + ${alertasPendientesCount}">Alertas</span>
+        <form th:action="@{/logout}" method="post" style="display:inline;">
+            <button type="submit" class="btn btn-secondary btn-sm">Salir</button>
+        </form>
+    </div>
+</header>
+
+<div th:fragment="flash">
+    <div th:if="${exito}" class="alert alert-ok" th:text="${exito}"></div>
+    <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+</div>
+
+<footer th:fragment="scripts">
+    <script th:src="@{/js/app.js}"></script>
+</footer>
+</body>
+</html>

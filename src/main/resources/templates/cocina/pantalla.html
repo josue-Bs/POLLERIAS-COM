@@ -1,0 +1,46 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Pantalla de Cocina')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<main class="container" id="cocina-board">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+        <h2 style="margin:0;">Comandas en Cocina — <span th:text="${principal.localNombre}"></span></h2>
+        <span class="muted">Actualización automática cada 12s</span>
+    </div>
+
+    <div th:if="${#lists.isEmpty(comandas)}" class="card muted">No hay comandas pendientes en este momento.</div>
+
+    <div class="grid grid-3">
+        <div th:each="c : ${comandas}" class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong>Comanda #<span th:text="${c.id}"></span> — Mesa <span th:text="${c.pedido.mesa.numero}"></span></strong>
+                <span th:class="'badge badge-' + ${c.estado}" th:text="${c.estado}"></span>
+            </div>
+            <div class="muted" style="margin:0.35rem 0;">
+                Hora: <span th:text="${#temporals.format(c.fechaHora, 'HH:mm')}"></span> |
+                Tiempo: <strong th:text="${c.minutosTranscurridos} + ' min'"></strong>
+                <span th:if="${c.minutosTranscurridos >= 15}" class="badge badge-DEMORA">DEMORA</span>
+            </div>
+
+            <ul style="padding-left:1.2rem;margin:0.6rem 0;">
+                <li th:each="d : ${c.pedido.detalles}">
+                    <strong th:text="${d.cantidad} + 'x ' + ${d.producto.nombre}"></strong>
+                    <div class="muted" th:if="${d.observacion != null and !d.observacion.isBlank()}"
+                         th:text="'Nota: ' + ${d.observacion}"></div>
+                </li>
+            </ul>
+
+            <form th:if="${c.estado.name() != 'LISTO'}" th:action="@{'/cocina/comanda/' + ${c.id} + '/avanzar'}" method="post">
+                <button type="submit" class="btn btn-ok" style="width:100%;"
+                        th:text="${c.estado.name() == 'RECIBIDO' ? 'Iniciar Preparación' : 'Marcar Listo'}"></button>
+            </form>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: scripts}"></footer>
+</body>
+</html>

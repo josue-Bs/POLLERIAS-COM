@@ -1,0 +1,17 @@
+package com.pollerias;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class PolleriasApplication {
+
+    public static void main(String[] args) {
+
+        SpringApplication.run(
+            PolleriasApplication.class,
+            args
+        );
+
+    }
+}

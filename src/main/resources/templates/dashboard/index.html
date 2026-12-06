@@ -1,0 +1,111 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Dashboard Gerencial')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<main class="container">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <div class="card" style="margin-bottom:1rem;">
+        <h2>Panel Gerencial</h2>
+        <form th:action="@{/dashboard}" method="get" class="form-row">
+            <div class="field">
+                <label>Sede / Local</label>
+                <select name="localId">
+                    <option value="">Todos los locales (Consolidado)</option>
+                    <option th:each="l : ${locales}" th:value="${l.id}" th:text="${l.nombre}"
+                            th:selected="${localFiltroId != null and localFiltroId == l.id}"></option>
+                </select>
+            </div>
+            <div class="field">
+                <label>Desde</label>
+                <input type="date" name="fechaInicio" th:value="${fechaInicio}"/>
+            </div>
+            <div class="field">
+                <label>Hasta</label>
+                <input type="date" name="fechaFin" th:value="${fechaFin}"/>
+            </div>
+            <button type="submit" class="btn">Filtrar</button>
+        </form>
+    </div>
+
+    <div class="grid grid-4" style="margin-bottom:1rem;">
+        <div class="card">
+            <span class="muted">Ventas netas</span>
+            <div class="kpi-value" th:text="'S/ ' + ${#numbers.formatDecimal(ventasNetas, 1, 2)}">S/ 0.00</div>
+        </div>
+        <div class="card">
+            <span class="muted">Pedidos pagados</span>
+            <div class="kpi-value" th:text="${totalPedidos}">0</div>
+        </div>
+        <div class="card">
+            <span class="muted">Ticket promedio</span>
+            <div class="kpi-value" th:text="'S/ ' + ${#numbers.formatDecimal(ticketPromedio, 1, 2)}">S/ 0.00</div>
+        </div>
+        <div class="card">
+            <span class="muted">Margen bruto estimado</span>
+            <div class="kpi-value" th:text="'S/ ' + ${#numbers.formatDecimal(margenBrutoEstimado, 1, 2)}">S/ 0.00</div>
+            <span class="muted" th:text="'Costo teórico: S/ ' + ${#numbers.formatDecimal(costoTeoricoTotal, 1, 2)}"></span>
+        </div>
+    </div>
+
+    <div class="grid grid-2" style="margin-bottom:1rem;">
+        <div class="card">
+            <h3>Comparación por local</h3>
+            <table>
+                <thead><tr><th>Local</th><th>Ventas netas</th></tr></thead>
+                <tbody>
+                <tr th:each="entry : ${ventaPorLocal}">
+                    <td th:text="${entry.key}">Local</td>
+                    <td th:text="'S/ ' + ${#numbers.formatDecimal(entry.value, 1, 2)}">S/ 0.00</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card">
+            <h3>Productos más vendidos</h3>
+            <table>
+                <thead><tr><th>Producto</th><th>Unidades</th><th>Total</th></tr></thead>
+                <tbody>
+                <tr th:each="p : ${topProductos}">
+                    <td th:text="${p.nombre}">Producto</td>
+                    <td th:text="${p.cantidad}">0</td>
+                    <td th:text="'S/ ' + ${#numbers.formatDecimal(p.total, 1, 2)}">S/ 0.00</td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(topProductos)}">
+                    <td colspan="3" class="muted">Sin ventas en el periodo seleccionado.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>Alertas activas de control</h3>
+        <table>
+            <thead><tr><th>Fecha/Hora</th><th>Tipo</th><th>Local</th><th>Mensaje</th><th>Acción</th></tr></thead>
+            <tbody>
+            <tr th:each="a : ${alertas}">
+                <td th:text="${#temporals.format(a.fechaHora, 'dd/MM HH:mm')}"></td>
+                <td><span class="badge badge-ANULADO" th:text="${a.tipo}">TIPO</span></td>
+                <td th:text="${a.local != null ? a.local.nombre : '-'}"></td>
+                <td th:text="${a.mensaje}"></td>
+                <td>
+                    <form th:action="@{/dashboard/alertas/atender}" method="post">
+                        <input type="hidden" name="alertaId" th:value="${a.id}"/>
+                        <button type="submit" class="btn btn-ok btn-sm">Marcar atendida</button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(alertas)}">
+                <td colspan="5" class="muted">No hay alertas pendientes.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: scripts}"></footer>
+</body>
+</html>

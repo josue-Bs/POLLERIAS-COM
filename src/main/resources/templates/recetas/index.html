@@ -1,0 +1,59 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Recetas y Porcionado')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<main class="container">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <div class="card" style="margin-bottom:1rem;">
+        <h2>Estandarizar Receta y Porciones</h2>
+        <form th:action="@{/recetas/guardar}" method="post" class="form-row">
+            <div class="field">
+                <label>Producto</label>
+                <select name="productoId" required>
+                    <option th:each="p : ${productos}" th:value="${p.id}" th:text="${p.nombre}"></option>
+                </select>
+            </div>
+            <div class="field" style="max-width:130px;">
+                <label>Rendimiento</label>
+                <input type="number" step="0.01" min="0.1" name="rendimiento" value="1" required/>
+            </div>
+            <div class="field">
+                <label>Insumo</label>
+                <select name="insumoId" required>
+                    <option th:each="i : ${insumos}" th:value="${i.id}" th:text="${i.nombre} + ' (' + ${i.unidadMedida} + ')'"></option>
+                </select>
+            </div>
+            <div class="field" style="max-width:140px;">
+                <label>Cantidad</label>
+                <input type="number" step="0.0001" min="0.0001" name="cantidad" required/>
+            </div>
+            <button type="submit" class="btn">Guardar en Receta</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3>Fichas Técnicas, Costo Teórico y Porciones Disponibles (<span th:text="${principal.localNombre}"></span>)</h3>
+        <table>
+            <thead><tr><th>Producto</th><th>Precio Venta</th><th>Costo Teórico</th><th>Margen Unit.</th><th>Porciones Posibles</th><th>Ingredientes</th></tr></thead>
+            <tbody>
+            <tr th:each="r : ${recetas}">
+                <td th:text="${r.producto.nombre}"></td>
+                <td th:text="'S/ ' + ${#numbers.formatDecimal(r.producto.precio, 1, 2)}"></td>
+                <td th:text="'S/ ' + ${#numbers.formatDecimal(r.costoTeorico, 1, 2)}"></td>
+                <td th:text="'S/ ' + ${#numbers.formatDecimal(r.producto.precio.subtract(r.costoTeorico), 1, 2)}"></td>
+                <td><strong th:text="${porcionesPosibles.getOrDefault(r.id, 0)}"></strong></td>
+                <td>
+                    <span th:each="d, stat : ${r.detalles}"
+                          th:text="${d.insumo.nombre} + ': ' + ${d.cantidad} + ' ' + ${d.insumo.unidadMedida} + (${!stat.last} ? ' | ' : '')"></span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: scripts}"></footer>
+</body>
+</html>

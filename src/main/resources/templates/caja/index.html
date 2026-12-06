@@ -1,0 +1,109 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Caja y Cierres')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<main class="container">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <div class="card" th:if="${cajaAbierta == null}" style="margin-bottom:1rem;">
+        <h2>Abrir Caja — <span th:text="${principal.localNombre}"></span></h2>
+        <form th:action="@{/caja/abrir}" method="post" class="form-row">
+            <div class="field" style="max-width:260px;">
+                <label>Saldo inicial en efectivo (S/)</label>
+                <input type="number" step="0.01" min="0" name="saldoInicial" value="100.00" required/>
+            </div>
+            <button type="submit" class="btn btn-ok">Abrir Turno de Caja</button>
+        </form>
+    </div>
+
+    <div th:if="${cajaAbierta != null}">
+        <div class="grid grid-3" style="margin-bottom:1rem;">
+            <div class="card">
+                <span class="muted">Saldo Inicial</span>
+                <div class="kpi-value" th:text="'S/ ' + ${#numbers.formatDecimal(cajaAbierta.saldoInicial, 1, 2)}"></div>
+            </div>
+            <div class="card">
+                <span class="muted">Egresos / Retiros</span>
+                <div class="kpi-value" th:text="'S/ ' + ${#numbers.formatDecimal(totalEgresos, 1, 2)}"></div>
+            </div>
+            <div class="card">
+                <span class="muted">Efectivo Esperado en Caja</span>
+                <div class="kpi-value" th:text="'S/ ' + ${#numbers.formatDecimal(saldoEfectivoEsperado, 1, 2)}"></div>
+            </div>
+        </div>
+
+        <div class="grid grid-2" style="margin-bottom:1rem;">
+            <div class="card">
+                <h3>Ingresos por medio de pago</h3>
+                <table>
+                    <thead><tr><th>Medio</th><th>Total</th></tr></thead>
+                    <tbody>
+                    <tr th:each="e : ${totalesPorMedio}">
+                        <td th:text="${e.key}"></td>
+                        <td th:text="'S/ ' + ${#numbers.formatDecimal(e.value, 1, 2)}"></td>
+                    </tr>
+                    </tbody>
+                </table>
+
+                <h4 style="margin-top:1rem;">Registrar Retiro o Egreso</h4>
+                <form th:action="@{/caja/movimiento}" method="post" class="form-row">
+                    <select name="tipo">
+                        <option value="RETIRO">RETIRO</option>
+                        <option value="EGRESO">EGRESO</option>
+                    </select>
+                    <input type="number" step="0.01" min="0.01" name="monto" placeholder="Monto S/" required style="width:110px;"/>
+                    <input type="text" name="motivo" placeholder="Motivo obligatorio" required style="flex:1;"/>
+                    <button type="submit" class="btn btn-warn btn-sm">Registrar</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h3>Arqueo y Cierre de Caja</h3>
+                <p class="muted">Efectivo esperado según sistema: <strong th:text="'S/ ' + ${#numbers.formatDecimal(saldoEfectivoEsperado, 1, 2)}"></strong></p>
+                <form th:action="@{/caja/cerrar}" method="post" class="form-row">
+                    <div class="field">
+                        <label>Efectivo contado / declarado (S/)</label>
+                        <input type="number" step="0.01" min="0" name="saldoDeclarado" required/>
+                    </div>
+                    <button type="submit" class="btn">Cerrar Caja</button>
+                </form>
+
+                <h4>Últimos cobros del turno</h4>
+                <table>
+                    <thead><tr><th>Pedido</th><th>Medio</th><th>Monto</th><th>Hora</th></tr></thead>
+                    <tbody>
+                    <tr th:each="p : ${pagos}">
+                        <td th:text="'#' + ${p.pedido.id} + ' (Mesa ' + ${p.pedido.mesa.numero} + ')'"></td>
+                        <td th:text="${p.medioPago}"></td>
+                        <td th:text="'S/ ' + ${#numbers.formatDecimal(p.monto, 1, 2)}"></td>
+                        <td th:text="${#temporals.format(p.fechaHora, 'HH:mm')}"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>Historial de Cierres</h3>
+        <table>
+            <thead><tr><th>#</th><th>Estado</th><th>Apertura</th><th>Cierre</th><th>Esperado</th><th>Declarado</th><th>Diferencia</th></tr></thead>
+            <tbody>
+            <tr th:each="c : ${historial}">
+                <td th:text="${c.id}"></td>
+                <td><span th:class="'badge badge-' + ${c.estado}" th:text="${c.estado}"></span></td>
+                <td th:text="${#temporals.format(c.fechaApertura, 'dd/MM HH:mm')}"></td>
+                <td th:text="${c.fechaCierre != null ? #temporals.format(c.fechaCierre, 'dd/MM HH:mm') : '-'}"></td>
+                <td th:text="${c.saldoEsperado != null ? 'S/ ' + #numbers.formatDecimal(c.saldoEsperado, 1, 2) : '-'}"></td>
+                <td th:text="${c.saldoDeclarado != null ? 'S/ ' + #numbers.formatDecimal(c.saldoDeclarado, 1, 2) : '-'}"></td>
+                <td th:text="${c.diferencia != null ? 'S/ ' + #numbers.formatDecimal(c.diferencia, 1, 2) : '-'}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: scripts}"></footer>
+</body>
+</html>

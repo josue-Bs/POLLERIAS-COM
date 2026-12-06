@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head('Administración y Auditoría')}"></head>
+
+<body>
+
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="container">
+
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <h2>Administración de la Empresa</h2>
+
+    <!-- LOCALES Y USUARIOS -->
+    <div class="grid grid-2" style="margin-bottom:1rem;">
+
+        <!-- LOCALES -->
+        <div class="card">
+
+            <h3>Sedes / Locales de la Empresa</h3>
+
+            <form th:action="@{/admin/locales}" method="post" class="form-row">
+
+                <input type="text"
+                       name="nombre"
+                       placeholder="Nombre de la sede"
+                       required/>
+
+                <input type="text"
+                       name="direccion"
+                       placeholder="Dirección"
+                       required
+                       style="flex:1;"/>
+
+                <input type="number"
+                       name="mesas"
+                       value="8"
+                       min="1"
+                       style="width:75px;"/>
+
+                <button type="submit" class="btn btn-sm">
+                    Crear Local
+                </button>
+
+            </form>
+
+            <h4>Locales registrados</h4>
+
+            <table>
+                <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Dirección</th>
+                </tr>
+                </thead>
+
+                <tbody>
+                <tr th:each="l : ${locales}">
+                    <td th:text="${l.nombre}"></td>
+                    <td th:text="${l.direccion}"></td>
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(locales)}">
+                    <td colspan="2">No hay locales registrados.</td>
+                </tr>
+                </tbody>
+            </table>
+
+        </div>
+
+        <!-- USUARIOS -->
+        <div class="card">
+
+            <h3>Usuarios y Roles</h3>
+
+            <form th:action="@{/admin/usuarios}" method="post">
+
+                <div class="form-row">
+
+                    <input type="text"
+                           name="nombre"
+                           placeholder="Nombre completo"
+                           required/>
+
+                    <input type="email"
+                           name="correo"
+                           placeholder="Correo electrónico"
+                           required/>
+
+                    <input type="password"
+                           name="contrasena"
+                           placeholder="Contraseña"
+                           required/>
+
+                </div>
+
+                <div class="form-row">
+
+                    <select name="rol" required>
+                        <option value="">Seleccionar rol</option>
+                        <option th:each="r : ${roles}"
+                                th:value="${r}"
+                                th:text="${r}">
+                        </option>
+                    </select>
+
+                    <select name="localId">
+                        <option value="">Todos los locales</option>
+                        <option th:each="l : ${locales}"
+                                th:value="${l.id}"
+                                th:text="${l.nombre}">
+                        </option>
+                    </select>
+
+                    <button type="submit" class="btn btn-sm">
+                        Crear Usuario
+                    </button>
+
+                </div>
+
+            </form>
+
+            <h4>Usuarios registrados</h4>
+
+            <table>
+                <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Correo</th>
+                    <th>Rol</th>
+                    <th>Local</th>
+                </tr>
+                </thead>
+
+                <tbody>
+
+                <tr th:each="u : ${usuarios}">
+                    <td th:text="${u.nombre}"></td>
+                    <td th:text="${u.correo}"></td>
+                    <td>
+                        <span class="badge" th:text="${u.rol.nombre}"></span>
+                    </td>
+                    <td th:text="${u.local != null ? u.local.nombre : 'Todos'}"></td>
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(usuarios)}">
+                    <td colspan="4">No hay usuarios registrados.</td>
+                </tr>
+
+                </tbody>
+            </table>
+
+        </div>
+
+    </div>
+
+    <!-- CATEGORÍAS Y PRODUCTOS -->
+    <div class="card" style="margin-bottom:1rem;">
+
+        <h3>Catálogo de Categorías y Productos</h3>
+
+        <div class="grid grid-2">
+
+            <!-- CREAR CATEGORÍA -->
+            <div>
+
+                <h4>Nueva categoría</h4>
+
+                <form th:action="@{/admin/categorias}"
+                      method="post"
+                      class="form-row">
+
+                    <input type="text"
+                           name="nombre"
+                           placeholder="Nombre de categoría"
+                           required
+                           style="flex:1;"/>
+
+                    <button type="submit" class="btn btn-secondary btn-sm">
+                        Crear Categoría
+                    </button>
+
+                </form>
+
+                <h4>Categorías registradas</h4>
+
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Estado</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+
+                    <tr th:each="c : ${categorias}">
+                        <td th:text="${c.nombre}"></td>
+                        <td>
+                            <span class="badge"
+                                  th:text="${c.activa ? 'Activa' : 'Inactiva'}">
+                            </span>
+                        </td>
+                    </tr>
+
+                    <tr th:if="${#lists.isEmpty(categorias)}">
+                        <td colspan="2">No hay categorías registradas.</td>
+                    </tr>
+
+                    </tbody>
+                </table>
+
+            </div>
+
+            <!-- CREAR PRODUCTO -->
+            <div>
+
+                <h4>Registrar producto</h4>
+
+                <form th:action="@{/admin/productos}" method="post">
+
+                    <div class="form-row">
+
+                        <select name="categoriaId" required>
+                            <option value="">Seleccionar categoría</option>
+
+                            <option th:each="c : ${categorias}"
+                                    th:if="${c.activa}"
+                                    th:value="${c.id}"
+                                    th:text="${c.nombre}">
+                            </option>
+
+                        </select>
+
+                        <input type="text"
+                               name="nombre"
+                               placeholder="Nombre del producto"
+                               required/>
+
+                        <input type="number"
+                               step="0.01"
+                               min="0.01"
+                               name="precio"
+                               placeholder="Precio"
+                               required/>
+
+                    </div>
+
+                    <button type="submit" class="btn btn-sm">
+                        Registrar Producto
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+        <!-- LISTADO DE PRODUCTOS -->
+        <h4 style="margin-top:1.5rem;">Productos registrados</h4>
+
+        <table>
+
+            <thead>
+            <tr>
+                <th>Producto</th>
+                <th>Categoría</th>
+                <th>Precio</th>
+                <th>Disponibilidad</th>
+                <th>Actualizar precio</th>
+                <th>Acción</th>
+            </tr>
+            </thead>
+
+            <tbody>
+
+            <tr th:each="p : ${productos}">
+
+                <td th:text="${p.nombre}"></td>
+
+                <td th:text="${p.categoria.nombre}"></td>
+
+                <td th:text="${'S/ ' + p.precio}"></td>
+
+                <td>
+                    <span class="badge"
+                          th:text="${p.disponible ? 'Disponible' : 'No disponible'}">
+                    </span>
+                </td>
+
+                <td>
+
+                    <form th:action="@{/admin/productos/precio}"
+                          method="post"
+                          class="form-row">
+
+                        <input type="hidden"
+                               name="productoId"
+                               th:value="${p.id}"/>
+
+                        <input type="number"
+                               name="nuevoPrecio"
+                               step="0.01"
+                               min="0.01"
+                               placeholder="Nuevo precio"
+                               required
+                               style="width:110px;"/>
+
+                        <input type="text"
+                               name="motivo"
+                               placeholder="Motivo del cambio"
+                               style="width:130px;"/>
+
+                        <button type="submit"
+                                class="btn btn-sm">
+                            Actualizar
+                        </button>
+
+                    </form>
+
+                </td>
+
+                <td>
+
+                    <form th:action="@{/admin/productos/disponibilidad}"
+                          method="post">
+
+                        <input type="hidden"
+                               name="productoId"
+                               th:value="${p.id}"/>
+
+                        <button type="submit"
+                                class="btn btn-secondary btn-sm"
+                                th:text="${p.disponible ? 'Desactivar' : 'Activar'}">
+                        </button>
+
+                    </form>
+
+                </td>
+
+            </tr>
+
+            <tr th:if="${#lists.isEmpty(productos)}">
+                <td colspan="6">No hay productos registrados.</td>
+            </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <!-- AUDITORÍA -->
+    <div class="card" style="margin-bottom:1rem;">
+
+        <h3>Historial de Auditoría</h3>
+
+        <p>
+            Registro de las operaciones realizadas por los usuarios
+            dentro de la empresa.
+        </p>
+
+        <table>
+
+            <thead>
+            <tr>
+                <th>Fecha y hora</th>
+                <th>Usuario</th>
+                <th>Local</th>
+                <th>Acción</th>
+                <th>Entidad</th>
+                <th>ID</th>
+                <th>Detalle</th>
+                <th>Motivo</th>
+            </tr>
+            </thead>
+
+            <tbody>
+
+            <tr th:each="a : ${auditorias}">
+
+                <td th:text="${a.fechaHora}"></td>
+
+                <td th:text="${a.usuario.nombre}"></td>
+
+                <td th:text="${a.local != null ? a.local.nombre : 'General'}"></td>
+
+                <td th:text="${a.accion}"></td>
+
+                <td th:text="${a.entidad}"></td>
+
+                <td th:text="${a.entidadId != null ? a.entidadId : '-'}"></td>
+
+                <td th:text="${a.detalle != null ? a.detalle : '-'}"></td>
+
+                <td th:text="${a.motivo != null ? a.motivo : '-'}"></td>
+
+            </tr>
+
+            <tr th:if="${#lists.isEmpty(auditorias)}">
+                <td colspan="8">Todavía no hay registros de auditoría.</td>
+            </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</main>
+
+</body>
+</html>

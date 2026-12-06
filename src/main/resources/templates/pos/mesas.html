@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('POS Salón')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<main class="container">
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <div th:if="${!cajaAbierta}" class="alert alert-warn">
+        Atención: la caja del local está cerrada. Puedes tomar pedidos y enviarlos a cocina, pero deberás abrir caja para cobrar.
+    </div>
+
+    <div class="card" style="margin-bottom:1rem;">
+        <h2>Mapa de Mesas — <span th:text="${principal.localNombre}"></span></h2>
+        <div th:if="${#lists.isEmpty(mesas)}" class="muted" style="margin-top:0.75rem;">
+            No hay mesas activas en este local.
+        </div>
+        <div class="grid grid-4" style="margin-top:1rem;">
+            <a th:each="m : ${mesas}" th:href="@{'/pos/mesa/' + ${m.id}}"
+               th:class="'mesa-card mesa-' + ${m.estado}">
+                <div style="font-size:1.35rem;font-weight:800;" th:text="'Mesa ' + ${m.numero}">Mesa 1</div>
+                <div class="muted" th:text="${m.capacidad} + ' personas'">4 personas</div>
+                <div style="margin-top:0.5rem;">
+                    <span th:class="'badge badge-' + ${m.estado}" th:text="${m.estado}">LIBRE</span>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- Administración de mesas (solo Propietario y Administrador) -->
+    <div class="card" sec:authorize="hasAnyRole('PROPIETARIO','ADMINISTRADOR')">
+        <h3>Administrar Mesas del Local (<span th:text="${principal.localNombre}"></span>)</h3>
+        <p class="muted">Agrega nuevas mesas, edita su número/capacidad o desactiva las que no estén en uso (no se borran para conservar el historial de pedidos).</p>
+
+        <form th:action="@{/pos/mesas/crear}" method="post" class="form-row" style="margin-bottom:1rem;">
+            <div class="field" style="max-width:150px;">
+                <label>Número de mesa</label>
+                <input type="number" name="numero" min="1" required placeholder="Ej. 9"/>
+            </div>
+            <div class="field" style="max-width:150px;">
+                <label>Capacidad</label>
+                <input type="number" name="capacidad" min="1" value="4" required/>
+            </div>
+            <button type="submit" class="btn btn-ok btn-sm">Agregar Mesa</button>
+        </form>
+
+        <table>
+            <thead>
+            <tr>
+                <th>Estado en Salón</th>
+                <th>Número</th>
+                <th>Capacidad</th>
+                <th>Estado Registro</th>
+                <th>Guardar cambios</th>
+                <th>Activar / Desactivar</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="m : ${todasMesas}">
+                <td><span th:class="'badge badge-' + ${m.estado}" th:text="${m.estado}">LIBRE</span></td>
+                <td colspan="2">
+                    <form th:action="@{'/pos/mesas/' + ${m.id} + '/editar'}" method="post" class="form-row" style="margin:0;">
+                        <input type="number" name="numero" th:value="${m.numero}" min="1" required style="width:90px;"/>
+                        <input type="number" name="capacidad" th:value="${m.capacidad}" min="1" required style="width:90px;"/>
+                        <button type="submit" class="btn btn-sm">Guardar</button>
+                    </form>
+                </td>
+                <td>
+                    <span th:class="'badge ' + (${m.activo} ? 'badge-LIBRE' : 'badge-CERRADA')"
+                          th:text="${m.activo ? 'Activa' : 'Inactiva'}">Activa</span>
+                </td>
+                <td class="muted">Edición directa en fila</td>
+                <td>
+                    <form th:action="@{'/pos/mesas/' + ${m.id} + '/estado-activo'}" method="post" style="margin:0;">
+                        <button type="submit"
+                                th:class="'btn btn-sm ' + (${m.activo} ? 'btn-warn' : 'btn-ok')"
+                                th:text="${m.activo ? 'Desactivar' : 'Reactivar'}"></button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: scripts}"></footer>
+</body>
+</html>

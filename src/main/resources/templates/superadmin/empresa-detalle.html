@@ -1,0 +1,193 @@
+﻿<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalle de empresa | POLLERIAS.COM</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            gap: 15px;
+        }
+
+        .back {
+            background: #111827;
+            color: white;
+            padding: 11px 16px;
+            text-decoration: none;
+            border-radius: 7px;
+        }
+
+        .card {
+            background: white;
+            padding: 28px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 12px rgba(0,0,0,.04);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 22px;
+            margin-top: 25px;
+        }
+
+        .item span {
+            display: block;
+            color: #64748b;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .item strong {
+            font-size: 17px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .stat {
+            background: #f8fafc;
+            padding: 22px;
+            border-radius: 9px;
+        }
+
+        .stat span {
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .stat h2 {
+            margin-bottom: 0;
+            font-size: 30px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+
+        .active {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .inactive {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        @media(max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .grid, .stats {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <header class="header">
+        <div>
+            <h1>Detalle de empresa</h1>
+            <p>Información general de la empresa registrada.</p>
+        </div>
+
+        <a class="back" th:href="@{/superadmin/empresas}">
+            Volver a empresas
+        </a>
+    </header>
+
+    <section class="card">
+
+        <h2 th:text="${empresa.razonSocial}">Razón social</h2>
+
+        <div class="grid">
+
+            <div class="item">
+                <span>ID de empresa</span>
+                <strong th:text="${empresa.id}"></strong>
+            </div>
+
+            <div class="item">
+                <span>RUC</span>
+                <strong th:text="${empresa.ruc}"></strong>
+            </div>
+
+            <div class="item">
+                <span>Estado</span>
+
+                <strong>
+                    <span th:if="${empresa.activa}"
+                          class="badge active">ACTIVA</span>
+
+                    <span th:unless="${empresa.activa}"
+                          class="badge inactive">INACTIVA</span>
+                </strong>
+            </div>
+
+        </div>
+    </section>
+
+    <section class="card">
+
+        <h2>Actividad de la empresa</h2>
+
+        <div class="stats">
+
+            <div class="stat">
+                <span>Usuarios registrados</span>
+                <h2 th:text="${totalUsuarios}">0</h2>
+            </div>
+
+            <div class="stat">
+                <span>Locales registrados</span>
+                <h2 th:text="${totalLocales}">0</h2>
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+
+</body>
+</html>

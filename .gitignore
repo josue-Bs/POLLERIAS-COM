@@ -1,0 +1,33 @@
+target/
+.idea/
+.vscode/
+*.log
+.DS_Store
+Thumbs.db
+
+# Configuraci?n local y credenciales
+application.properties
+application-*.properties
+
+# Archivos temporales
+*.tmp
+*.bak
+
+# Dependencias de Node
+node_modules/
+
+# Resultados de pruebas
+test-results/
+playwright-report/
+playwright/.cache/
+
+# Variables de entorno
+.env
+.env.*
+!.env.example
+
+# Archivos temporales
+*.log
+
+# Informes y capturas generadas por pruebas E2E
+tests/e2e/reports/
