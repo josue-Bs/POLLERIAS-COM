@@ -199,13 +199,11 @@ public class SecurityConfig {
                             "MOZO"
                     )
 
-                    .requestMatchers("/cocina/**")
-                    .hasAnyRole(
-                            "PROPIETARIO",
-                            "ADMINISTRADOR",
-                            "COCINA",
-                            "MOZO"
-                    )
+                    .requestMatchers("/cocina/**").hasAnyRole(
+                        "PROPIETARIO",
+                        "ADMINISTRADOR",
+                        "COCINA"
+                )
 
                     .requestMatchers("/caja/**")
                     .hasAnyRole(
