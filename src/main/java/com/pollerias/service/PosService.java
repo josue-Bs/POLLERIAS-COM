@@ -307,4 +307,57 @@ public class PosService {
         auditoriaService.crearAlerta(empresa, local, TipoAlerta.ANULACION,
                 "Pedido #" + pedido.getId() + " anulado en " + local.getNombre() + " (S/ " + pedido.getTotal() + "). Motivo: " + motivo);
     }
+
+    // =====================================================
+// NOTIFICACIONES DE PEDIDOS LISTOS
+// =====================================================
+
+public List<Pedido> listarPedidosListosPendientesEntrega() {
+
+    Long empresaId = tenantSecurity.getPrincipalActual().getEmpresaId();
+
+    Local local = tenantSecurity.getLocalActivo();
+
+    return pedidoRepository
+            .findByEmpresaIdAndLocalIdAndEstadoAndEntregadoFalseOrderByFechaHoraAsc(
+                    empresaId,
+                    local.getId(),
+                    EstadoPedido.LISTO
+            );
+}
+
+
+// =====================================================
+// CONFIRMAR ENTREGA DEL PEDIDO
+// =====================================================
+
+@Transactional
+public void marcarPedidoComoEntregado(Long pedidoId) {
+
+    Long empresaId = tenantSecurity.getPrincipalActual().getEmpresaId();
+
+    Local local = tenantSecurity.getLocalActivo();
+
+    Pedido pedido = pedidoRepository
+            .findByIdAndEmpresaIdAndLocalId(
+                    pedidoId,
+                    empresaId,
+                    local.getId()
+            )
+            .orElseThrow(() ->
+                    new IllegalArgumentException("Pedido no encontrado en este local.")
+            );
+
+    pedido.marcarComoEntregado();
+
+    pedidoRepository.save(pedido);
+
+    auditoriaService.registrarAuditoria(
+            "ENTREGAR_PEDIDO",
+            "Pedido",
+            pedido.getId(),
+            "Pedido entregado | Mesa " + pedido.getMesa().getNumero(),
+            "Entrega confirmada desde el POS"
+    );
+}
 }

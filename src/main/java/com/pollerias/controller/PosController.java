@@ -1,5 +1,10 @@
 package com.pollerias.controller;
 
+import org.springframework.http.ResponseEntity;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import com.pollerias.entity.Mesa;
 import com.pollerias.entity.Pedido;
 import com.pollerias.entity.enums.MedioPago;
@@ -146,4 +151,71 @@ public class PosController {
         ra.addFlashAttribute("exito", "Pago registrado correctamente. Mesa liberada.");
         return "redirect:/pos";
     }
+
+    // =====================================================
+// CONSULTAR PEDIDOS LISTOS PARA ENTREGAR
+// =====================================================
+
+@GetMapping("/notificaciones/pedidos-listos")
+@ResponseBody
+public List<Map<String, Object>> obtenerPedidosListos() {
+
+    return posService.listarPedidosListosPendientesEntrega()
+            .stream()
+            .map(pedido -> {
+
+                Map<String, Object> datos = new HashMap<>();
+
+                datos.put("id", pedido.getId());
+
+                datos.put(
+                        "mesa",
+                        pedido.getMesa().getNumero()
+                );
+
+                datos.put(
+                        "fechaHora",
+                        pedido.getFechaHora().toString()
+                );
+
+                return datos;
+            })
+            .toList();
+}
+
+
+// =====================================================
+// CONFIRMAR ENTREGA
+// =====================================================
+
+@PostMapping("/pedido/{pedidoId}/entregar")
+@ResponseBody
+public ResponseEntity<Map<String, Object>> entregarPedido(
+        @PathVariable Long pedidoId
+) {
+
+    Map<String, Object> respuesta = new HashMap<>();
+
+    try {
+
+        posService.marcarPedidoComoEntregado(pedidoId);
+
+        respuesta.put("success", true);
+
+        respuesta.put(
+                "mensaje",
+                "Pedido marcado como entregado correctamente."
+        );
+
+        return ResponseEntity.ok(respuesta);
+
+    } catch (IllegalArgumentException | IllegalStateException e) {
+
+        respuesta.put("success", false);
+
+        respuesta.put("mensaje", e.getMessage());
+
+        return ResponseEntity.badRequest().body(respuesta);
+    }
+}
 }

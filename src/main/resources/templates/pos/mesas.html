@@ -1,10 +1,43 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head th:replace="~{fragments/layout :: head('POS Salón')}"></head>
+
+
 <body>
 <header th:replace="~{fragments/layout :: navbar}"></header>
 <main class="container">
     <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <!-- ========================================== -->
+<!-- NOTIFICACIONES DE PEDIDOS LISTOS -->
+<!-- ========================================== -->
+
+<div class="card"
+     id="notificacionesPedidos"
+     style="margin-bottom: 1rem; border-left: 5px solid #16a34a;">
+
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+
+        <h3 style="margin:0;">
+            🔔 Pedidos listos para entregar
+        </h3>
+
+        <span class="badge badge-LIBRE"
+              id="contadorPedidosListos">
+            0 pendientes
+        </span>
+
+    </div>
+
+    <div id="listaPedidosListos" style="margin-top:1rem;">
+
+        <p class="muted">
+            Consultando pedidos...
+        </p>
+
+    </div>
+
+</div>
 
     <div th:if="${!cajaAbierta}" class="alert alert-warn">
         Atención: la caja del local está cerrada. Puedes tomar pedidos y enviarlos a cocina, pero deberás abrir caja para cobrar.
@@ -80,8 +113,148 @@
             </tr>
             </tbody>
         </table>
-    </div>
-</main>
+    </div></main>
+
 <footer th:replace="~{fragments/layout :: scripts}"></footer>
+
+<!-- NOTIFICACIONES DE PEDIDOS LISTOS -->
+<script>
+    const contenedorPedidos = document.getElementById(
+        "listaPedidosListos"
+    );
+
+    const contadorPedidos = document.getElementById(
+        "contadorPedidosListos"
+    );
+
+    const csrfToken = document.querySelector(
+        'meta[name="_csrf"]'
+    )?.content;
+
+    const csrfHeader = document.querySelector(
+        'meta[name="_csrf_header"]'
+    )?.content;
+
+    async function cargarPedidosListos() {
+        try {
+            const respuesta = await fetch(
+                "/pos/notificaciones/pedidos-listos",
+                {
+                    headers: {
+                        "Accept": "application/json"
+                    }
+                }
+            );
+
+            if (!respuesta.ok) {
+                throw new Error(
+                    "Error al consultar pedidos: HTTP " + respuesta.status
+                );
+            }
+
+            const pedidos = await respuesta.json();
+
+            contadorPedidos.textContent =
+                pedidos.length + " pendientes";
+
+            contenedorPedidos.innerHTML = "";
+
+            if (pedidos.length === 0) {
+                contenedorPedidos.textContent =
+                    "No hay pedidos pendientes de entrega.";
+                return;
+            }
+
+            pedidos.forEach(pedido => {
+                const tarjeta = document.createElement("div");
+
+                tarjeta.style.cssText = `
+                    display:flex;
+                    justify-content:space-between;
+                    align-items:center;
+                    gap:12px;
+                    padding:14px;
+                    margin-bottom:10px;
+                    background:#f0fdf4;
+                    border:1px solid #bbf7d0;
+                    border-radius:10px;
+                `;
+
+                const informacion = document.createElement("div");
+
+                const titulo = document.createElement("strong");
+                titulo.textContent =
+                    "Pedido #" + pedido.id + " - Mesa " + pedido.mesa;
+
+                const fecha = document.createElement("p");
+                fecha.textContent = "Registrado: " + pedido.fechaHora;
+
+                informacion.append(titulo, fecha);
+
+                const boton = document.createElement("button");
+                boton.type = "button";
+                boton.className = "btn btn-ok btn-sm";
+                boton.textContent = "Marcar como entregado";
+
+                boton.addEventListener("click", () => {
+                    entregarPedido(pedido.id, boton);
+                });
+
+                tarjeta.append(informacion, boton);
+                contenedorPedidos.appendChild(tarjeta);
+            });
+
+        } catch (error) {
+            console.error("Notificaciones:", error);
+
+            contenedorPedidos.textContent =
+                "No se pudieron cargar las notificaciones: " + error.message;
+        }
+    }
+
+    async function entregarPedido(pedidoId, boton) {
+        if (!confirm("¿Confirmas que entregaste este pedido?")) {
+            return;
+        }
+
+        boton.disabled = true;
+
+        try {
+            const headers = {
+                "Content-Type": "application/json"
+            };
+
+            if (csrfToken && csrfHeader) {
+                headers[csrfHeader] = csrfToken;
+            }
+
+            const respuesta = await fetch(
+                "/pos/pedido/" + pedidoId + "/entregar",
+                {
+                    method: "POST",
+                    headers: headers
+                }
+            );
+
+            const resultado = await respuesta.json();
+
+            if (!respuesta.ok || !resultado.success) {
+                throw new Error(
+                    resultado.mensaje || "No se pudo registrar la entrega."
+                );
+            }
+
+            await cargarPedidosListos();
+
+        } catch (error) {
+            alert(error.message);
+            boton.disabled = false;
+        }
+    }
+
+    cargarPedidosListos();
+    setInterval(cargarPedidosListos, 5000);
+</script>
+
 </body>
 </html>
