@@ -36,19 +36,55 @@ public class SuperAdminController {
     }
 
     @GetMapping({"", "/"})
-    public String dashboard(Model model) {
+public String dashboard(Model model) {
 
-        model.addAttribute("totalEmpresas",
-                dashboardService.obtenerTotalEmpresas());
+    model.addAttribute(
+            "totalEmpresas",
+            dashboardService.obtenerTotalEmpresas()
+    );
 
-        model.addAttribute("totalUsuarios",
-                dashboardService.obtenerTotalUsuarios());
+    model.addAttribute(
+            "empresasActivas",
+            dashboardService.obtenerEmpresasActivas()
+    );
 
-        model.addAttribute("totalLocales",
-                dashboardService.obtenerTotalLocales());
+    model.addAttribute(
+            "totalUsuarios",
+            dashboardService.obtenerTotalUsuarios()
+    );
 
-        return "superadmin/dashboard";
-    }
+    model.addAttribute(
+            "totalLocales",
+            dashboardService.obtenerTotalLocales()
+    );
+
+    model.addAttribute(
+            "suscripcionesVencidas",
+            dashboardService.obtenerSuscripcionesVencidas()
+    );
+
+    model.addAttribute(
+            "ingresosMes",
+            dashboardService.obtenerIngresosDelMes()
+    );
+
+    model.addAttribute(
+            "totalPagos",
+            dashboardService.obtenerTotalPagos()
+    );
+
+    model.addAttribute(
+            "proximosVencimientos",
+            dashboardService.obtenerProximosVencimientos()
+    );
+
+    model.addAttribute(
+            "ultimosPagos",
+            dashboardService.obtenerUltimosPagos()
+    );
+
+    return "superadmin/dashboard";
+}
 
     @GetMapping("/empresas")
     public String empresas(

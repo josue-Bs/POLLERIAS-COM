@@ -275,7 +275,9 @@ public class SuscripcionService {
 
                 suscripcion.setEstado(EstadoSuscripcion.ACTIVA);
             }
+        
         }
+        suscripcionRepository.saveAll(programadas);
     }
 
     // OBTENER SUSCRIPCION ACTIVA DE UNA EMPRESA

@@ -1,5 +1,8 @@
 package com.pollerias.config;
 
+
+import com.pollerias.security.SuscripcionSecurityFilter;
+import org.springframework.security.web.authentication.AnonymousAuthenticationFilter;
 import com.pollerias.security.CustomUserDetailsService;
 import com.pollerias.security.superadmin.SuperAdminDetailsService;
 
@@ -161,89 +164,99 @@ public class SecurityConfig {
     // ==========================================
 
     @Bean
-    @Order(2)
-    public SecurityFilterChain tenantSecurityFilterChain(
-            HttpSecurity http,
-            DaoAuthenticationProvider tenantAuthenticationProvider,
-            SecurityContextRepository tenantSecurityContextRepository
-    ) throws Exception {
+@Order(2)
+public SecurityFilterChain tenantSecurityFilterChain(
+        HttpSecurity http,
+        DaoAuthenticationProvider tenantAuthenticationProvider,
+        SecurityContextRepository tenantSecurityContextRepository,
+        SuscripcionSecurityFilter suscripcionSecurityFilter
+) throws Exception {
 
-        http
-            .authenticationProvider(tenantAuthenticationProvider)
+    http
+        .authenticationProvider(tenantAuthenticationProvider)
 
-            .securityContext(context -> context
-                    .securityContextRepository(
-                            tenantSecurityContextRepository
-                    )
-            )
+        .securityContext(context -> context
+                .securityContextRepository(
+                        tenantSecurityContextRepository
+                )
+        )
 
-            .authorizeHttpRequests(auth -> auth
-                    .requestMatchers(
-                            "/css/**",
-                            "/js/**",
-                            "/login",
-                            "/error"
-                    ).permitAll()
+        .addFilterAfter(
+                suscripcionSecurityFilter,
+                AnonymousAuthenticationFilter.class
+        )
 
-                    .requestMatchers("/dashboard/**")
-                    .hasAnyRole("PROPIETARIO", "ADMINISTRADOR")
+        .authorizeHttpRequests(auth -> auth
 
-                    .requestMatchers("/admin/**")
-                    .hasAnyRole("PROPIETARIO", "ADMINISTRADOR")
+                .requestMatchers(
+                        "/css/**",
+                        "/js/**",
+                        "/images/**",
+                        "/login",
+                        "/error",
+                        "/suscripcion-vencida"
+                ).permitAll()
 
-                    .requestMatchers("/pos/**")
-                    .hasAnyRole(
-                            "PROPIETARIO",
-                            "ADMINISTRADOR",
-                            "CAJERO",
-                            "MOZO"
-                    )
+                .requestMatchers("/dashboard/**")
+                .hasAnyRole("PROPIETARIO", "ADMINISTRADOR")
 
-                    .requestMatchers("/cocina/**").hasAnyRole(
+                .requestMatchers("/admin/**")
+                .hasAnyRole("PROPIETARIO", "ADMINISTRADOR")
+
+                .requestMatchers("/pos/**")
+                .hasAnyRole(
+                        "PROPIETARIO",
+                        "ADMINISTRADOR",
+                        "CAJERO",
+                        "MOZO"
+                )
+
+                .requestMatchers("/cocina/**")
+                .hasAnyRole(
                         "PROPIETARIO",
                         "ADMINISTRADOR",
                         "COCINA"
                 )
 
-                    .requestMatchers("/caja/**")
-                    .hasAnyRole(
-                            "PROPIETARIO",
-                            "ADMINISTRADOR",
-                            "CAJERO"
-                    )
+                .requestMatchers("/caja/**")
+                .hasAnyRole(
+                        "PROPIETARIO",
+                        "ADMINISTRADOR",
+                        "CAJERO"
+                )
 
-                    .requestMatchers("/inventario/**")
-                    .hasAnyRole(
-                            "PROPIETARIO",
-                            "ADMINISTRADOR",
-                            "ALMACEN"
-                    )
+                .requestMatchers("/inventario/**")
+                .hasAnyRole(
+                        "PROPIETARIO",
+                        "ADMINISTRADOR",
+                        "ALMACEN"
+                )
 
-                    .requestMatchers("/recetas/**")
-                    .hasAnyRole(
-                            "PROPIETARIO",
-                            "ADMINISTRADOR",
-                            "ALMACEN",
-                            "COCINA"
-                    )
+                .requestMatchers("/recetas/**")
+                .hasAnyRole(
+                        "PROPIETARIO",
+                        "ADMINISTRADOR",
+                        "ALMACEN",
+                        "COCINA"
+                )
 
-                    .anyRequest().authenticated()
-            )
+                .anyRequest().authenticated()
+        )
 
-            .formLogin(form -> form
-                    .loginPage("/login")
-                    .defaultSuccessUrl("/", true)
-                    .permitAll()
-            )
+        .formLogin(form -> form
+                .loginPage("/login")
+                .defaultSuccessUrl("/", true)
+                .permitAll()
+        )
 
-            .logout(logout -> logout
-                    .logoutUrl("/logout")
-                    .logoutSuccessUrl("/login?logout")
-                    .invalidateHttpSession(false)
-                    .clearAuthentication(true)
-                    .permitAll()
-            );
+        .logout(logout -> logout
+                .logoutUrl("/logout")
+                .logoutSuccessUrl("/login?logout")
+                .invalidateHttpSession(false)
+                .clearAuthentication(true)
+                .permitAll()
+        );
 
-        return http.build();
-    }
+    return http.build();
+}
 }
