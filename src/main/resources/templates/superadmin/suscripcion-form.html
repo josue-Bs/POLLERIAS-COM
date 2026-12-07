@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Nueva suscripción | POLLERIAS.COM</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            padding: 35px;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,.05);
+        }
+
+        h1 {
+            margin-bottom: 10px;
+        }
+
+        p {
+            color: #64748b;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            margin-bottom: 20px;
+        }
+
+        button, .back {
+            padding: 12px 18px;
+            border: none;
+            border-radius: 7px;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        button {
+            background: #b91c1c;
+            color: white;
+        }
+
+        .back {
+            background: #e2e8f0;
+            color: #1e293b;
+            display: inline-block;
+            margin-left: 8px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Asignar suscripción</h1>
+
+    <p>Selecciona una empresa y el plan que contratará.</p>
+
+    <form th:action="@{/superadmin/suscripciones/guardar}"
+          method="post">
+
+        <input type="hidden"
+               th:name="${_csrf.parameterName}"
+               th:value="${_csrf.token}">
+
+        <label>Empresa</label>
+
+        <select name="empresaId" required>
+
+            <option value="">Seleccionar empresa</option>
+
+            <option th:each="empresa : ${empresas}"
+                    th:value="${empresa.id}"
+                    th:text="${empresa.razonSocial + ' - RUC: ' + empresa.ruc}">
+            </option>
+
+        </select>
+
+        <label>Plan</label>
+
+        <select name="planId" required>
+
+            <option value="">Seleccionar plan</option>
+
+            <option th:each="plan : ${planes}"
+                    th:value="${plan.id}"
+                    th:text="${plan.nombre + ' - S/ ' + plan.precioMensual}">
+            </option>
+
+        </select>
+
+        <label>Fecha de inicio</label>
+
+        <input type="date"
+               name="fechaInicio"
+               th:value="${fechaInicio}"
+               required>
+
+        <label>Fecha de vencimiento</label>
+
+        <input type="date"
+               name="fechaFin"
+               th:value="${fechaFin}"
+               required>
+
+        <button type="submit">
+            Asignar suscripción
+        </button>
+
+        <a th:href="@{/superadmin/suscripciones}"
+           class="back">
+            Cancelar
+        </a>
+
+    </form>
+
+</div>
+
+</body>
+</html>

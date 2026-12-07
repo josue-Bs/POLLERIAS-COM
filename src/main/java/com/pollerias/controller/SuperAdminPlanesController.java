@@ -20,21 +20,29 @@ public class SuperAdminPlanesController {
 
     @GetMapping
     public String listar(Model model) {
+
         model.addAttribute("planes", planesService.listarPlanes());
+        model.addAttribute("plan", new Plan());
+        model.addAttribute("titulo", "Gestión de planes");
+
         return "superadmin/planes";
     }
 
     @GetMapping("/nuevo")
     public String nuevo(Model model) {
+
         model.addAttribute("plan", new Plan());
         model.addAttribute("titulo", "Registrar plan");
+
         return "superadmin/plan-form";
     }
 
     @GetMapping("/editar/{id}")
     public String editar(@PathVariable Long id, Model model) {
+
         model.addAttribute("plan", planesService.obtenerPlan(id));
         model.addAttribute("titulo", "Editar plan");
+
         return "superadmin/plan-form";
     }
 
@@ -45,10 +53,12 @@ public class SuperAdminPlanesController {
             RedirectAttributes redirectAttributes) {
 
         try {
+
             planesService.guardarPlan(plan);
 
             redirectAttributes.addFlashAttribute(
-                    "exito", "El plan se guardó correctamente."
+                    "exito",
+                    "El plan se guardó correctamente."
             );
 
             return "redirect:/superadmin/planes";
@@ -56,8 +66,12 @@ public class SuperAdminPlanesController {
         } catch (IllegalArgumentException e) {
 
             model.addAttribute("plan", plan);
-            model.addAttribute("titulo",
-                    plan.getId() == null ? "Registrar plan" : "Editar plan");
+            model.addAttribute(
+                    "titulo",
+                    plan.getId() == null
+                            ? "Registrar plan"
+                            : "Editar plan"
+            );
             model.addAttribute("error", e.getMessage());
 
             return "superadmin/plan-form";
@@ -72,7 +86,8 @@ public class SuperAdminPlanesController {
         planesService.cambiarEstado(id);
 
         redirectAttributes.addFlashAttribute(
-                "exito", "Se actualizó el estado del plan."
+                "exito",
+                "Se actualizó el estado del plan."
         );
 
         return "redirect:/superadmin/planes";

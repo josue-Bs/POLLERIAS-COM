@@ -18,6 +18,8 @@ public interface LocalRepository extends JpaRepository<Local, Long> {
 
     long countByEmpresaId(Long empresaId);
 
+    long countByEmpresaIdAndActivoTrue(Long empresaId);
+
     @Query("""
         SELECT l FROM Local l
         JOIN FETCH l.empresa

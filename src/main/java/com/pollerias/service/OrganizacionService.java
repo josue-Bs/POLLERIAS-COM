@@ -23,6 +23,8 @@ import java.util.List;
 @Service
 public class OrganizacionService {
 
+
+    private final SuscripcionService suscripcionService;
     private final LocalRepository localRepository;
     private final UsuarioRepository usuarioRepository;
     private final RolRepository rolRepository;
@@ -31,13 +33,15 @@ public class OrganizacionService {
     private final TenantSecurityService tenantSecurity;
     private final AuditoriaYAlertaService auditoriaService;
 
-    public OrganizacionService(LocalRepository localRepository,
+    public OrganizacionService(SuscripcionService suscripcionService,
+                               LocalRepository localRepository,
                                UsuarioRepository usuarioRepository,
                                RolRepository rolRepository,
                                MesaRepository mesaRepository,
                                PasswordEncoder passwordEncoder,
                                TenantSecurityService tenantSecurity,
                                AuditoriaYAlertaService auditoriaService) {
+        this.suscripcionService = suscripcionService;
         this.localRepository = localRepository;
         this.usuarioRepository = usuarioRepository;
         this.rolRepository = rolRepository;
@@ -64,6 +68,7 @@ public class OrganizacionService {
     @Transactional
     public Local crearLocal(String nombre, String direccion, int cantidadMesasInicial) {
         Empresa empresa = tenantSecurity.getEmpresaActual();
+        suscripcionService.validarPuedeCrearLocal(empresa.getId());
 
         Local local = new Local();
         local.setEmpresa(empresa);
@@ -102,6 +107,7 @@ public class OrganizacionService {
 
         Empresa empresa = tenantSecurity.getEmpresaActual();
         UsuarioPrincipal actor = tenantSecurity.getPrincipalActual();
+        suscripcionService.validarPuedeCrearUsuario(empresa.getId());
 
         validarRolAsignable(actor, rolNombre);
 

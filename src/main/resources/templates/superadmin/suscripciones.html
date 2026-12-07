@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Suscripciones | POLLERIAS.COM</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .header p {
+            color: #64748b;
+        }
+
+        .button {
+            background: #b91c1c;
+            color: white;
+            padding: 12px 17px;
+            text-decoration: none;
+            border-radius: 7px;
+        }
+
+        .panel {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 950px;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 13px;
+        }
+
+        th {
+            background: #f8fafc;
+        }
+
+        .badge {
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .ACTIVA {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .PENDIENTE {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .VENCIDA, .CANCELADA {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .SUSPENDIDA {
+            background: #e2e8f0;
+            color: #334155;
+        }
+
+        .actions {
+            display: flex;
+            gap: 7px;
+            flex-wrap: wrap;
+        }
+
+        .actions button {
+            border: none;
+            padding: 8px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 11px;
+        }
+
+        .renew {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .suspend {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .success {
+            background: #dcfce7;
+            color: #166534;
+            padding: 13px;
+            border-radius: 7px;
+            margin-bottom: 15px;
+        }
+
+        .error {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 13px;
+            border-radius: 7px;
+            margin-bottom: 15px;
+        }
+
+        @media(max-width: 700px) {
+            body {
+                padding: 15px;
+            }
+
+            .header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <header class="header">
+
+        <div>
+            <h1>Suscripciones SaaS</h1>
+            <p>Administración de planes contratados por las empresas.</p>
+        </div>
+
+        <a class="button"
+           th:href="@{/superadmin/suscripciones/nueva}">
+            + Nueva suscripción
+        </a>
+
+    </header>
+
+    <div th:if="${exito}" class="success"
+         th:text="${exito}"></div>
+
+    <div th:if="${error}" class="error"
+         th:text="${error}"></div>
+
+    <section class="panel">
+
+        <table>
+
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Empresa</th>
+                <th>Plan</th>
+                <th>Precio contratado</th>
+                <th>Locales</th>
+                <th>Usuarios</th>
+                <th>Inicio</th>
+                <th>Vencimiento</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+            </tr>
+            </thead>
+
+            <tbody>
+
+            <tr th:each="s : ${suscripciones}">
+
+                <td th:text="${s.id}"></td>
+
+                <td th:text="${s.empresa.razonSocial}"></td>
+
+                <td th:text="${s.plan.nombre}"></td>
+
+                <td th:text="'S/ ' + ${s.precioContratado}"></td>
+
+                <td th:text="${s.limiteLocalesContratado == null
+                    ? 'Ilimitados' : s.limiteLocalesContratado}"></td>
+
+                <td th:text="${s.limiteUsuariosContratado == null
+                    ? 'Ilimitados' : s.limiteUsuariosContratado}"></td>
+
+                <td th:text="${s.fechaInicio}"></td>
+
+                <td th:text="${s.fechaFin}"></td>
+
+                <td>
+                    <span class="badge"
+                          th:classappend="${s.estado.name()}"
+                          th:text="${s.estado}">
+                    </span>
+                </td>
+
+                <td>
+
+                    <div class="actions">
+
+                        <form th:action="@{/superadmin/suscripciones/{id}/renovar(id=${s.id})}"
+                              method="post">
+
+                            <input type="hidden"
+                                   th:name="${_csrf.parameterName}"
+                                   th:value="${_csrf.token}">
+
+                            <button class="renew" type="submit">
+                                Renovar
+                            </button>
+
+                        </form>
+
+                        <form th:if="${s.estado.name() != 'CANCELADA' and s.estado.name() != 'SUSPENDIDA'}"
+                              th:action="@{/superadmin/suscripciones/{id}/estado(id=${s.id})}"
+                              method="post">
+
+                            <input type="hidden"
+                                   th:name="${_csrf.parameterName}"
+                                   th:value="${_csrf.token}">
+
+                            <input type="hidden"
+                                   name="estado"
+                                   value="SUSPENDIDA">
+
+                            <button class="suspend" type="submit">
+                                Suspender
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </td>
+
+            </tr>
+
+            <tr th:if="${#lists.isEmpty(suscripciones)}">
+                <td colspan="10">
+                    Todavía no hay suscripciones registradas.
+                </td>
+            </tr>
+
+            </tbody>
+
+        </table>
+
+    </section>
+
+</div>
+
+</body>
+</html>

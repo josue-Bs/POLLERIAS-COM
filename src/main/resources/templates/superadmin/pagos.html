@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Pagos SaaS | POLLERIAS.COM</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        .container {
+            max-width: 1250px;
+            margin: auto;
+        }
+
+        .header {
+            margin-bottom: 25px;
+        }
+
+        .header p {
+            color: #64748b;
+            margin-top: 8px;
+        }
+
+        .panel {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            overflow-x: auto;
+        }
+
+        h2 {
+            margin-top: 0;
+            margin-bottom: 20px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        input, select {
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            width: 100%;
+        }
+
+        button {
+            margin-top: 20px;
+            padding: 12px 20px;
+            background: #b91c1c;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 750px;
+        }
+
+        th, td {
+            padding: 14px;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: left;
+        }
+
+        th {
+            background: #f8fafc;
+        }
+
+        .success, .error {
+            padding: 13px;
+            border-radius: 7px;
+            margin-bottom: 18px;
+        }
+
+        .success {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 25px;
+            color: #64748b;
+        }
+
+        .back {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #b91c1c;
+            text-decoration: none;
+        }
+
+        @media(max-width: 650px) {
+            body {
+                padding: 15px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <a class="back" th:href="@{/superadmin}">
+        ← Volver al dashboard
+    </a>
+
+    <header class="header">
+        <h1>Pagos SaaS</h1>
+        <p>Registro e historial de pagos de las suscripciones.</p>
+    </header>
+
+    <div th:if="${exito}" class="success"
+         th:text="${exito}"></div>
+
+    <div th:if="${error}" class="error"
+         th:text="${error}"></div>
+
+    <section class="panel">
+
+        <h2>Registrar pago</h2>
+
+        <form th:action="@{/superadmin/pagos/registrar}"
+              method="post">
+
+            <input type="hidden"
+                   th:name="${_csrf.parameterName}"
+                   th:value="${_csrf.token}">
+
+            <div class="form-grid">
+
+                <div class="field">
+                    <label>Suscripción</label>
+
+                    <select name="suscripcionId" required>
+
+                        <option value="">Seleccionar suscripción</option>
+
+                        <option th:each="s : ${suscripciones}"
+                                th:value="${s.id}"
+                                th:text="${s.empresa.razonSocial
+                                + ' - ' + s.plan.nombre
+                                + ' - S/ ' + s.precioContratado}">
+                        </option>
+
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label>Monto (S/)</label>
+
+                    <input type="number"
+                           name="monto"
+                           min="0.01"
+                           step="0.01"
+                           placeholder="Ej. 119.00"
+                           required>
+                </div>
+
+                <div class="field">
+                    <label>Medio de pago</label>
+
+                    <select name="medioPago" required>
+
+                        <option value="">Seleccionar medio</option>
+
+                        <option th:each="medio : ${mediosPago}"
+                                th:value="${medio}"
+                                th:text="${medio}">
+                        </option>
+
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label>Referencia (opcional)</label>
+
+                    <input type="text"
+                           name="referencia"
+                           maxlength="150"
+                           placeholder="Número de operación">
+                </div>
+
+            </div>
+
+            <button type="submit">
+                Registrar pago
+            </button>
+
+        </form>
+
+    </section>
+
+    <section class="panel">
+
+        <h2>Historial de pagos</h2>
+
+        <table>
+
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Empresa</th>
+                <th>Suscripción</th>
+                <th>Monto</th>
+                <th>Medio de pago</th>
+                <th>Referencia</th>
+                <th>Fecha</th>
+            </tr>
+            </thead>
+
+            <tbody>
+
+            <tr th:each="p : ${pagos}">
+
+                <td th:text="${p.id}"></td>
+
+                <td th:text="${p.empresa.razonSocial}"></td>
+
+                <td th:text="${p.suscripcion.plan.nombre}"></td>
+
+                <td th:text="'S/ ' + ${p.monto}"></td>
+
+                <td th:text="${p.medioPago}"></td>
+
+                <td th:text="${p.referencia != null
+                    ? p.referencia : '-'}"></td>
+
+                <td th:text="${#temporals.format(
+                    p.fechaHora, 'dd/MM/yyyy HH:mm')}"></td>
+
+            </tr>
+
+            <tr th:if="${#lists.isEmpty(pagos)}">
+                <td colspan="7" class="empty">
+                    Todavía no hay pagos registrados.
+                </td>
+            </tr>
+
+            </tbody>
+
+        </table>
+
+    </section>
+
+</div>
+
+</body>
+</html>
